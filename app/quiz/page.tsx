@@ -76,7 +76,9 @@ export default function QuizPage() {
     newAnswered[currentIndex] = selectedAnswer
     setAnswered(newAnswered)
 
-    if (selectedAnswer === currentQuiz.correctIndex) {
+    const isCorrect = selectedAnswer === currentQuiz.correctIndex
+    const nextScore = isCorrect ? score + 1 : score
+    if (isCorrect) {
       setScore((s) => s + 1)
     }
 
@@ -84,6 +86,12 @@ export default function QuizPage() {
       setCurrentIndex((i) => i + 1)
       setSelectedAnswer(newAnswered[currentIndex + 1])
     } else {
+      // finished: send result then show results
+      fetch("/api/notify/telegram", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ score: nextScore, total: quizzes.length }),
+      }).catch(() => {})
       setShowResults(true)
     }
   }
