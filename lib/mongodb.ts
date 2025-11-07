@@ -1,36 +1,20 @@
 import mongoose from "mongoose"
 
-const MONGODB_URI = process.env.MONGODB_URI
-
-if (!MONGODB_URI) {
-  throw new Error(
-    "❌ MONGODB_URI environment variable is not set. Please add it in your .env.local file."
-  )
-}
-
-let cached = (globalThis as any).mongoose
-
-if (!cached) {
-  cached = (globalThis as any).mongoose = { conn: null, promise: null }
-}
+let isConnected = false
 
 export async function connectToDatabase() {
-  if (cached.conn) {
-    return cached.conn
+  if (isConnected) return
+  const uri = process.env.MONGODB_URI
+  if (!uri) {
+    throw new Error("MONGODB_URI environment variable is not set")
   }
-
-  if (!cached.promise) {
-    const opts = { bufferCommands: false }
-
-    cached.promise = mongoose.connect(MONGODB_URI!, opts).then((mongoose) => mongoose)
-  }
-
   try {
-    cached.conn = await cached.promise
-  } catch (e) {
-    cached.promise = null
-    throw e
+    await mongoose.connect(uri)
+    isConnected = true
+    console.log("✅ MongoDB connected")
+  } catch (err) {
+    console.error("❌ MongoDB connection error:", err)
+    isConnected = false
+    throw err
   }
-
-  return cached.conn
 }

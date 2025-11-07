@@ -8,24 +8,9 @@ export interface IQuiz extends Document {
 
 const quizSchema = new Schema<IQuiz>(
   {
-    question: {
-      type: String,
-      required: true,
-    },
-    options: {
-      type: [String],
-      required: true,
-      validate: {
-        validator: (v: string[]) => v.length === 4,
-        message: "Must have exactly 4 options",
-      },
-    },
-    correctAnswer: {
-      type: Number,
-      required: true,
-      min: 0,
-      max: 3,
-    },
+    question: { type: String, required: true },
+    options: { type: [String], required: true },
+    correctAnswer: { type: Number, required: true },
   },
   { timestamps: true }
 );

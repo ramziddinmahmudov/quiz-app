@@ -2,8 +2,10 @@
 
 import React, { useEffect, useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { ArrowLeft, ArrowRight } from "lucide-react"
 
 interface Quiz {
   _id: string
@@ -18,6 +20,7 @@ interface RandomizedQuiz extends Quiz {
 }
 
 export default function QuizPage() {
+  const router = useRouter()
   const [quizzes, setQuizzes] = useState<RandomizedQuiz[]>([])
   const [currentIndex, setCurrentIndex] = useState(0)
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null)
@@ -25,6 +28,11 @@ export default function QuizPage() {
   const [showResults, setShowResults] = useState(false)
   const [loading, setLoading] = useState(true)
   const [answered, setAnswered] = useState<(number | null)[]>([])
+
+  const handleLogout = () => {
+    document.cookie = "token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT"
+    router.push("/student/login")
+  }
 
   useEffect(() => {
     const fetchQuizzes = async () => {
@@ -111,10 +119,10 @@ export default function QuizPage() {
   if (showResults) {
     const percentage = Math.round((score / quizzes.length) * 100)
     return (
-      <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-blue-50 p-6">
+      <main className="min-h-screen flex items-center justify-center p-6">
         <div className="max-w-md w-full">
           <Card className="overflow-hidden">
-            <div className="bg-gradient-to-r from-blue-600 to-teal-500 p-6 text-white">
+            <div className="p-6 text-white">
               <h3 className="text-2xl font-bold text-center">Natija</h3>
               <p className="text-center mt-2 text-sm opacity-90">Sizning natijangiz</p>
             </div>
@@ -145,93 +153,97 @@ export default function QuizPage() {
   const currentQuiz = quizzes[currentIndex]
 
   return (
-    <main className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-3xl mx-auto">
-        <div className="flex items-center justify-between mb-6">
-          <Link href="/">
-            <Button variant="ghost">← Home</Button>
-          </Link>
-          <div className="text-sm text-gray-600">
-            Score: <span className="font-medium">{score}</span>
-          </div>
-        </div>
-
-        <div className="bg-white shadow-lg rounded-2xl overflow-hidden">
-          {/* HEADER (progress chizig‘i olib tashlandi) */}
-          <div className="p-5 border-b">
-            <h2 className="text-lg font-semibold">
-              Savol {currentIndex + 1} / {quizzes.length}
-            </h2>
-            <p className="text-sm text-gray-500 mt-1">{currentQuiz.question}</p>
+    <div className="bg-gray-50 h-screen">
+      <div className="p-6">
+        <div className="max-w-3xl mx-auto">
+          <div className="flex items-center justify-between mb-6">
+            <Link href="/">
+              <Button variant="ghost"><ArrowLeft/> Home</Button>
+            </Link>
+            <div className="text-sm text-gray-600">
+              Score: <span className="font-medium">{score}</span>
+            </div>
           </div>
 
-          <div className="p-6">
-            <div className="grid grid-cols-1 gap-3">
-              {currentQuiz.shuffledAnswers.map((answer, index) => {
-                const letter = String.fromCharCode(65 + index)
-                const isSelected = selectedAnswer === index
-                return (
-                  <button
-                    key={index}
-                    onClick={() => setSelectedAnswer(index)}
-                    className={`w-full p-4 rounded-xl border transition flex items-start gap-4 text-left shadow-sm hover:shadow-md ${
-                      isSelected
-                        ? "bg-blue-50 border-blue-300 ring-2 ring-blue-200"
-                        : "bg-white border-gray-100"
-                    }`}
-                  >
-                    <div
-                      className={`w-9 h-9 rounded-full flex items-center justify-center font-semibold ${
-                        isSelected ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-700"
+          <div className="bg-white shadow-lg rounded-2xl overflow-hidden">
+            {/* HEADER (progress chizig‘i olib tashlandi) */}
+            <div className="p-5 border-b">
+              <h2 className="text-lg font-semibold">
+                Savol {currentIndex + 1} / {quizzes.length}
+              </h2>
+              <p className="text-sm text-gray-500 mt-1">{currentQuiz.question}</p>
+            </div>
+
+            <div className="p-6">
+              <div className="grid grid-cols-1 gap-3">
+                {currentQuiz.shuffledAnswers.map((answer, index) => {
+                  const letter = String.fromCharCode(65 + index)
+                  const isSelected = selectedAnswer === index
+                  return (
+                    <button
+                      key={index}
+                      onClick={() => setSelectedAnswer(index)}
+                      className={`w-full p-4 rounded-xl border transition flex items-start gap-4 text-left shadow-sm hover:shadow-md ${
+                        isSelected
+                          ? "bg-blue-50 border-blue-300 ring-2 ring-blue-200"
+                          : "bg-white border-gray-100"
                       }`}
                     >
-                      {letter}
-                    </div>
-                    <p className="text-sm leading-6">{answer}</p>
-                  </button>
-                )
-              })}
-            </div>
+                      <div
+                        className={`w-9 h-9 rounded-full flex items-center justify-center font-semibold ${
+                          isSelected ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-700"
+                        }`}
+                      >
+                        {letter}
+                      </div>
+                      <p className="text-sm leading-6">{answer}</p>
+                    </button>
+                  )
+                })}
+              </div>
 
-            <div className="mt-6">
-              <Button
-                onClick={handleNext}
-                disabled={selectedAnswer === null}
-                className="w-full"
-              >
-                {currentIndex === quizzes.length - 1 ? "Yakunlash" : "Keyingi savol"}
-              </Button>
-            </div>
+              <div className="mt-6">
+                <Button
+                  onClick={handleNext}
+                  disabled={selectedAnswer === null}
+                  className="w-full"
+                >
+                  {currentIndex === quizzes.length - 1 ? "Yakunlash" : "Keyingi savol"}
+                </Button>
+              </div>
 
-            {/* Savol raqamlari (1, 2, 3...) */}
-            <div className="mt-8 flex items-center justify-center flex-wrap gap-2">
-              {quizzes.map((_, index) => {
-                const isCurrent = index === currentIndex
-                const isAnswered = answered[index] !== null
+              <div className="mt-8 flex items-center justify-center flex-wrap gap-2">
+                {quizzes.map((_, index) => {
+                  const isCurrent = index === currentIndex
+                  const isAnswered = answered[index] !== null
 
-                return (
-                  <button
-                    key={index}
-                    onClick={() => {
-                      setCurrentIndex(index)
-                      setSelectedAnswer(answered[index])
-                    }}
-                    className={`w-9 h-9 rounded-full text-sm font-semibold transition ${
-                      isCurrent
-                        ? "bg-blue-600 text-white shadow-md"
-                        : isAnswered
-                        ? "bg-gray-300 text-gray-800"
-                        : "bg-gray-100 hover:bg-gray-200 text-gray-700"
-                    }`}
-                  >
-                    {index + 1}
-                  </button>
-                )
-              })}
+                  return (
+                    <button
+                      key={index}
+                      onClick={() => {
+                        setCurrentIndex(index)
+                        setSelectedAnswer(answered[index])
+                      }}
+                      className={`w-9 h-9 rounded-full text-sm font-semibold transition ${
+                        isCurrent
+                          ? "bg-blue-600 text-white shadow-md"
+                          : isAnswered
+                          ? "bg-gray-300 text-gray-800"
+                          : "bg-gray-100 hover:bg-gray-200 text-gray-700"
+                      }`}
+                    >
+                      {index + 1}
+                    </button>
+                  )
+                })}
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </main>
+      <div className="absolute right-4 bottom-2 flex gap-2">
+        <Button onClick={handleLogout} className="bg-blue-400 hover:bg-blue-500 cursor-pointer">Logout <ArrowRight/></Button>
+      </div>
+    </div>
   )
 }
