@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import Link from "next/link";
 
 export default function StudentLoginPage() {
   const [username, setUsername] = useState("");
@@ -54,6 +56,11 @@ export default function StudentLoginPage() {
           </button>
         </form>
       </main>
+      <Link href="/login">
+        <div className="absolute bottom-4 right-8">
+          <Button className="cursor-pointer bg-blue-400 hover:bg-blue-500">Admin Login <ArrowRight/></Button>
+        </div>
+      </Link>
     </div>
   );
 }

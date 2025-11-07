@@ -12,13 +12,10 @@ export async function POST(req: Request) {
 
     const botToken = process.env.TELEGRAM_BOT_TOKEN;
     const chatId = process.env.TELEGRAM_CHAT_ID; // could be group or user id
-    const jwtSecret = process.env.JWT_SECRET;
+    const jwtSecret = process.env.JWT_SECRET; // optional for decoding
 
     if (!botToken || !chatId) {
-      return NextResponse.json({ error: "Telegram is not configured" }, { status: 500 });
-    }
-    if (!jwtSecret) {
-      return NextResponse.json({ error: "Server configuration error" }, { status: 500 });
+      return NextResponse.json({ error: "Telegram is not configured (set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID)" }, { status: 500 });
     }
 
     const cookieStore = await cookies();
@@ -26,7 +23,7 @@ export async function POST(req: Request) {
     let username: string | undefined = undefined;
     let role: string | undefined = undefined;
 
-    if (token) {
+    if (token && jwtSecret) {
       try {
         const decoded = jwt.verify(token, jwtSecret) as { username?: string; role?: string };
         username = decoded.username;

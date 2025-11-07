@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import Link from "next/link";
 
 export default function LoginPage() {
   const [username, setUsername] = useState("");
@@ -27,28 +30,35 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="flex items-center justify-center min-h-screen bg-gray-50">
-      <form onSubmit={handleLogin} className="p-8 bg-white shadow-lg rounded-md space-y-4 w-[350px]">
-        <h1 className="text-2xl font-semibold text-center">Admin Login</h1>
-        <input
-          type="text"
-          placeholder="Username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          className="border p-2 w-full rounded"
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="border p-2 w-full rounded"
-        />
-        {error && <p className="text-red-600 text-sm">{error}</p>}
-        <button type="submit" className="bg-blue-600 text-white w-full py-2 rounded">
-          Login
-        </button>
-      </form>
-    </main>
+    <div>
+      <main className="flex items-center justify-center min-h-screen bg-gray-50">
+        <form onSubmit={handleLogin} className="p-8 bg-white shadow-lg rounded-md space-y-4 w-[350px]">
+          <h1 className="text-2xl font-semibold text-center">Admin Login</h1>
+          <input
+            type="text"
+            placeholder="Username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            className="border p-2 w-full rounded"
+          />
+          <input
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="border p-2 w-full rounded"
+          />
+          {error && <p className="text-red-600 text-sm">{error}</p>}
+          <button type="submit" className="bg-blue-600 text-white w-full py-2 rounded">
+            Login
+          </button>
+        </form>
+      </main>
+      <Link href="/student/login">
+        <div className="absolute bottom-4 right-8">
+          <Button className="cursor-pointer bg-blue-400 hover:bg-blue-500">Student Login <ArrowRight/></Button>
+        </div>
+      </Link>
+    </div>
   );
 }
